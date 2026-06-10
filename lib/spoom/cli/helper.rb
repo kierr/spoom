@@ -12,11 +12,15 @@ module Spoom
       include Colorize
 
       # Print `message` on `$stdout`
-      #: (String message) -> void
-      def say(message)
+      # Accepts Thor's standard `say(color, force_new_line)` args so built-in
+      # Thor commands (e.g. `tree`) don't break on arity mismatch.
+      #: (String message, ?color: Array[untyped]?, ?force_new_line: bool) -> void
+      def say(message = "", color = nil, force_new_line = (message.to_s !~ /( |\t)\Z/))
+        return super(message, color, force_new_line) if color
+
         buffer = StringIO.new
-        buffer << highlight(message)
-        buffer << "\n" unless message.end_with?("\n")
+        buffer << highlight(message.to_s)
+        buffer << "\n" if force_new_line && !message.to_s.end_with?("\n")
 
         $stdout.print(buffer.string)
         $stdout.flush
