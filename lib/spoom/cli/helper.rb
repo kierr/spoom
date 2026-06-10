@@ -11,12 +11,30 @@ module Spoom
     module Helper
       include Colorize
 
+      # Hide Thor's built-in `tree` command from help output on every class that includes Helper.
+      # Thor 1.3.1+ adds `tree` to all subclasses; it was never an intentional spoom command.
+      def self.included(base)
+        super
+        if base < Thor
+          base.class_eval do
+            desc "tree", "Print a tree of all available commands", hide: true
+            def tree
+              super
+            end
+          end
+        end
+      end
+
       # Print `message` on `$stdout`
-      #: (String message) -> void
-      def say(message)
+      # Accepts Thor's standard `say(color, force_new_line)` args so built-in
+      # Thor commands (e.g. `tree`) don't break on arity mismatch.
+      #: (String message, ?color: Array[untyped]?, ?force_new_line: bool) -> void
+      def say(message = "", color = nil, force_new_line = (message.to_s !~ /( |\t)\Z/))
+        return super(message, color, force_new_line) if color
+
         buffer = StringIO.new
-        buffer << highlight(message)
-        buffer << "\n" unless message.end_with?("\n")
+        buffer << highlight(message.to_s)
+        buffer << "\n" if force_new_line && !message.to_s.end_with?("\n")
 
         $stdout.print(buffer.string)
         $stdout.flush

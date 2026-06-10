@@ -17,83 +17,42 @@ module Spoom
 
       map T.unsafe(["--version", "-v"] => :__print_version)
 
-      desc "srb", "Sorbet related commands"
-      subcommand "srb", Spoom::Cli::Srb::Main
+      # Canonical top-level commands
 
-      desc "bump", "Bump Sorbet sigils from `false` to `true` when no errors"
-      option :from,
-        type: :string,
-        default: Spoom::Sorbet::Sigils::STRICTNESS_FALSE,
-        desc: "Change only files from this strictness"
-      option :to,
-        type: :string,
-        default: Spoom::Sorbet::Sigils::STRICTNESS_TRUE,
-        desc: "Change files to this strictness"
-      option :force,
-        type: :boolean,
-        default: false,
-        aliases: :f,
-        desc: "Change strictness without type checking"
-      option :sorbet, type: :string, desc: "Path to custom Sorbet bin"
-      option :dry,
-        type: :boolean,
-        default: false,
-        aliases: :d,
-        desc: "Only display what would happen, do not actually change sigils"
-      option :only,
-        type: :string,
-        default: nil,
-        aliases: :o,
-        desc: "Only change specified list (one file by line)"
-      option :suggest_bump_command,
-        type: :string,
-        desc: "Command to suggest if files can be bumped"
-      option :count_errors,
-        type: :boolean,
-        default: false,
-        desc: "Count the number of errors if all files were bumped"
-      option :sorbet_options, type: :string, default: "", desc: "Pass options to Sorbet"
-      #: (?String directory) -> void
-      def bump(directory = ".")
-        say_warning("This command is deprecated. Please use `spoom srb bump` instead.")
+      desc "assertions", "Translate type assertions from/to RBI and RBS"
+      subcommand "assertions", Spoom::Cli::Srb::Assertions
 
-        invoke(Cli::Srb::Bump, :bump, [directory], options)
-      end
+      desc "bump", "Change Sorbet sigils from one strictness to another when no errors"
+      subcommand "bump", Spoom::Cli::Srb::Bump
 
       desc "coverage", "Collect metrics related to Sorbet coverage"
-      def coverage(*args)
-        say_warning("This command is deprecated. Please use `spoom srb coverage` instead.")
-
-        invoke(Cli::Srb::Coverage, args, options)
-      end
+      subcommand "coverage", Spoom::Cli::Srb::Coverage
 
       desc "deadcode", "Analyze code to find deadcode"
       subcommand "deadcode", Spoom::Cli::Deadcode
 
       desc "lsp", "Send LSP requests to Sorbet"
-      def lsp(*args)
-        say_warning("This command is deprecated. Please use `spoom srb lsp` instead.")
+      subcommand "lsp", Spoom::Cli::Srb::LSP
 
-        invoke(Cli::Srb::LSP, args, options)
-      end
+      desc "metrics", "Collect metrics about Sorbet usage"
+      subcommand "metrics", Spoom::Cli::Srb::Metrics
 
-      SORT_CODE = "code"
-      SORT_LOC = "loc"
-      SORT_ENUM = [SORT_CODE, SORT_LOC]
+      desc "sigs", "Translate signatures from/to RBI and RBS"
+      subcommand "sigs", Spoom::Cli::Srb::Sigs
 
-      desc "tc", "Run Sorbet and parses its output"
-      option :limit, type: :numeric, aliases: :l, desc: "Limit displayed errors"
-      option :code, type: :numeric, aliases: :c, desc: "Filter displayed errors by code"
-      option :sort, type: :string, aliases: :s, desc: "Sort errors", enum: SORT_ENUM, default: SORT_LOC
-      option :format, type: :string, aliases: :f, desc: "Format line output"
-      option :uniq, type: :boolean, aliases: :u, desc: "Remove duplicated lines"
-      option :count, type: :boolean, default: true, desc: "Show errors count"
-      option :sorbet, type: :string, desc: "Path to custom Sorbet bin"
-      option :sorbet_options, type: :string, default: "", desc: "Pass options to Sorbet"
-      def tc(*paths_to_select)
-        say_warning("This command is deprecated. Please use `spoom srb tc` instead.")
+      desc "tc", "Run typechecking with advanced options"
+      subcommand "tc", Spoom::Cli::Srb::Tc
 
-        invoke(Cli::Srb::Tc, :tc, paths_to_select, options)
+      # Deprecated: `spoom srb` namespace kept for backward compatibility.
+      # All commands are now available directly at the top level (e.g. `spoom bump`).
+      desc "srb", "Sorbet related commands (deprecated: use top-level commands instead)", hide: true
+      subcommand "srb", Spoom::Cli::Srb::Main
+
+      # Add deprecation warning when the `srb` namespace is invoked.
+      # Thor's subcommand replaces the method, so we invoke the subcommand class directly.
+      def srb(*args)
+        say_warning("The `spoom srb` namespace is deprecated. Use `spoom <command>` directly (e.g. `spoom bump`).")
+        invoke(Cli::Srb::Main, args, options)
       end
 
       desc "--version", "Show version"
@@ -101,11 +60,49 @@ module Spoom
         puts "Spoom v#{Spoom::VERSION}"
       end
 
-      # Utils
-
       class << self
         def exit_on_failure?
           true
+        end
+
+        # Override Thor's default help to expand subcommand contents inline,
+        # so users see the full command tree without re-running help per subcommand.
+        def help(shell, subcommand = false)
+          # Non-subcommand commands (e.g. --version)
+          list = printable_commands(true, subcommand).reject do |item|
+            subcommands.any? { |sc| item.first.start_with?("spoom #{sc}") }
+          end
+          sort_commands!(list)
+
+          shell.say "Commands:"
+          shell.print_table(list, indent: 2, truncate: true)
+
+          # Expand each subcommand's commands inline
+          subcommand_classes.each do |name, klass|
+            next if commands[name]&.hidden?
+            sub_list = klass.printable_commands(false).reject do |item|
+              item.first.end_with?("tree") || item.first.end_with?("help [COMMAND]")
+            end
+            next if sub_list.empty?
+
+            shell.say
+            shell.say "  #{banner_for_subcommand(name)}  # #{subcommand_description(name)}"
+            shell.print_table(sub_list, indent: 4, truncate: true)
+          end
+
+          shell.say
+          class_options_help(shell)
+        end
+
+        #: (String name) -> String
+        def banner_for_subcommand(name)
+          "spoom #{name}"
+        end
+
+        #: (String name) -> String
+        def subcommand_description(name)
+          cmd = commands[name]
+          cmd&.description&.gsub(/\s+/m, ' ') || ""
         end
       end
     end

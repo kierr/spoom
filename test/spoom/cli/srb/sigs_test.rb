@@ -33,7 +33,7 @@ module Spoom
             end
           RB
 
-          result = @project.spoom("srb sigs strip --no-color")
+          result = @project.spoom("sigs strip --no-color")
 
           assert_equal(<<~OUT, result.out)
             Stripping signatures from `1` file...
@@ -54,13 +54,13 @@ module Spoom
         # translate --from rbi --to rbs
 
         def test_translate_from_and_to_cannot_be_the_same
-          result = @project.spoom("srb sigs translate --from rbs --to rbs --no-color")
+          result = @project.spoom("sigs translate --from rbs --to rbs --no-color")
           assert_equal(<<~ERR, result.err)
             Error: Can't translate signatures from `rbs` to `rbs`
           ERR
           refute(result.status)
 
-          result = @project.spoom("srb sigs translate --from rbi --to rbi --no-color")
+          result = @project.spoom("sigs translate --from rbi --to rbi --no-color")
           assert_equal(<<~ERR, result.err)
             Error: Can't translate signatures from `rbi` to `rbi`
           ERR
@@ -68,7 +68,7 @@ module Spoom
         end
 
         def test_translate_no_files
-          result = @project.spoom("srb sigs translate --no-color")
+          result = @project.spoom("sigs translate --no-color")
 
           assert_equal(<<~OUT, result.err)
             Error: No files found
@@ -83,7 +83,7 @@ module Spoom
             def foo; end
           RB
 
-          result = @project.spoom("srb sigs translate --from rbs --to rbi --no-color")
+          result = @project.spoom("sigs translate --from rbs --to rbi --no-color")
 
           assert_empty(result.err)
           assert(result.status)
@@ -110,7 +110,7 @@ module Spoom
             def foo; end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color a/file1.rb b/")
+          result = @project.spoom("sigs translate --no-color a/file1.rb b/")
 
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
@@ -153,7 +153,7 @@ module Spoom
             def foo; end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color")
+          result = @project.spoom("sigs translate --no-color")
 
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
@@ -186,7 +186,7 @@ module Spoom
             def foo(a, b = 42, *c, d:, e: 42, **f); end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color file.rb --no-positional-names")
+          result = @project.spoom("sigs translate --no-color file.rb --no-positional-names")
 
           assert_empty(result.err)
           assert(result.status)
@@ -208,7 +208,7 @@ module Spoom
             def foo; end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color --include-rbi-files")
+          result = @project.spoom("sigs translate --no-color --include-rbi-files")
 
           assert_empty(result.err)
           assert(result.status)
@@ -225,7 +225,7 @@ module Spoom
         end
 
         def test_translate_to_rbs_with_max_line_length_error
-          result = @project.spoom("srb sigs translate --no-color --max-line-length -1")
+          result = @project.spoom("sigs translate --no-color --max-line-length -1")
 
           assert_equal(<<~ERR, result.err)
             Error: --max-line-length can't be negative
@@ -244,7 +244,7 @@ module Spoom
             def foo(param1:, param2:); end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color")
+          result = @project.spoom("sigs translate --no-color")
 
           assert_empty(result.err)
           assert(result.status)
@@ -269,7 +269,7 @@ module Spoom
             def foo(param1:, param2:); end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color --max-line-length 0")
+          result = @project.spoom("sigs translate --no-color --max-line-length 0")
 
           assert_empty(result.err)
           assert(result.status)
@@ -291,13 +291,13 @@ module Spoom
 
           @project.write!("file.rb", contents)
 
-          result = @project.spoom("srb sigs translate --no-color --from rbs --to rbi")
+          result = @project.spoom("sigs translate --no-color --from rbs --to rbi")
 
           assert_empty(result.err)
           assert(result.status)
           assert_equal(contents, @project.read("file.rb"))
 
-          result = @project.spoom("srb sigs translate --no-color --from rbi --to rbs --translate-generics")
+          result = @project.spoom("sigs translate --no-color --from rbi --to rbs --translate-generics")
 
           assert_empty(result.err)
           assert(result.status)
@@ -319,13 +319,13 @@ module Spoom
 
           @project.write!("file.rb", contents)
 
-          result = @project.spoom("srb sigs translate --no-color --from rbi --to rbs")
+          result = @project.spoom("sigs translate --no-color --from rbi --to rbs")
 
           assert_empty(result.err)
           assert(result.status)
           assert_equal(contents, @project.read("file.rb"))
 
-          result = @project.spoom("srb sigs translate --no-color --from rbi --to rbs --translate-helpers")
+          result = @project.spoom("sigs translate --no-color --from rbi --to rbs --translate-helpers")
 
           assert_empty(result.err)
           assert(result.status)
@@ -346,13 +346,13 @@ module Spoom
 
           @project.write!("file.rb", contents)
 
-          result = @project.spoom("srb sigs translate --no-color --from rbi --to rbs")
+          result = @project.spoom("sigs translate --no-color --from rbi --to rbs")
 
           assert_empty(result.err)
           assert(result.status)
           assert_equal(contents, @project.read("file.rb"))
 
-          result = @project.spoom("srb sigs translate --no-color --from rbi --to rbs --translate-abstract-methods")
+          result = @project.spoom("sigs translate --no-color --from rbi --to rbs --translate-abstract-methods")
 
           assert_empty(result.err)
           assert(result.status)
@@ -375,7 +375,7 @@ module Spoom
             def foo; end
           RB
 
-          result = @project.spoom("srb sigs translate --from rbs --to rbi --no-color")
+          result = @project.spoom("sigs translate --from rbs --to rbi --no-color")
 
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
@@ -404,7 +404,7 @@ module Spoom
             def foo(param1:, param2:); end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color --from rbs --to rbi")
+          result = @project.spoom("sigs translate --no-color --from rbs --to rbi")
 
           assert_empty(result.err)
           assert(result.status)
@@ -433,7 +433,7 @@ module Spoom
             def foo(param1:, param2:); end
           RB
 
-          result = @project.spoom("srb sigs translate --no-color --from rbs --to rbi --max-line-length 0")
+          result = @project.spoom("sigs translate --no-color --from rbs --to rbi --max-line-length 0")
 
           assert_empty(result.err)
           assert(result.status)
@@ -449,7 +449,7 @@ module Spoom
         # export
 
         def test_export_no_gemspec
-          result = @project.spoom("srb sigs export --no-color")
+          result = @project.spoom("sigs export --no-color")
 
           assert_equal(<<~ERR, result.err)
             Error: No gemspec file found
@@ -462,7 +462,7 @@ module Spoom
           @project.write!("foo.gemspec", GEMSPEC)
           @project.write!("lib/bar.rb", "")
 
-          result = @project.spoom("srb sigs export --no-color")
+          result = @project.spoom("sigs export --no-color")
 
           assert_equal(<<~ERR, result.err)
             Error: No entry point found at `lib/foo.rb`
@@ -483,7 +483,7 @@ module Spoom
             end
           RB
 
-          result = @project.spoom("srb sigs export --no-color")
+          result = @project.spoom("sigs export --no-color")
 
           assert_empty(result.err)
           assert(result.status)
@@ -493,7 +493,7 @@ module Spoom
 
             # DO NOT EDIT MANUALLY
             # This is an autogenerated file for types exported from the `foo` gem.
-            # Please instead update this file by running `bundle exec spoom srb sigs export`.
+            # Please instead update this file by running `bundle exec spoom sigs export`.
 
             class Foo
               sig { void }
@@ -521,7 +521,7 @@ module Spoom
 
             # DO NOT EDIT MANUALLY
             # This is an autogenerated file for types exported from the `foo` gem.
-            # Please instead update this file by running `bundle exec spoom srb sigs export`.
+            # Please instead update this file by running `bundle exec spoom sigs export`.
 
             class Foo
               sig { void }
@@ -531,7 +531,7 @@ module Spoom
 
           @project.write!("rbi/foo.rbi", rbi)
 
-          result = @project.spoom("srb sigs export --no-color --check-sync")
+          result = @project.spoom("sigs export --no-color --check-sync")
           refute(result.status)
           assert_equal(<<~ERR.rstrip, result.err&.lines&.map(&:rstrip)&.join("\n"))
             --- generated
@@ -548,7 +548,7 @@ module Spoom
 
             Error: The RBI file at `rbi/foo.rbi` is not up to date
 
-            Please run `bundle exec spoom srb sigs export` to update it.
+            Please run `bundle exec spoom sigs export` to update it.
           ERR
 
           # Original RBI file is not modified
@@ -574,7 +574,7 @@ module Spoom
 
             # DO NOT EDIT MANUALLY
             # This is an autogenerated file for types exported from the `foo` gem.
-            # Please instead update this file by running `bundle exec spoom srb sigs export`.
+            # Please instead update this file by running `bundle exec spoom sigs export`.
 
             class Foo
               sig { void }
@@ -587,7 +587,7 @@ module Spoom
 
           @project.write!("rbi/foo.rbi", rbi)
 
-          result = @project.spoom("srb sigs export --no-color --check-sync")
+          result = @project.spoom("sigs export --no-color --check-sync")
           assert(result.status)
           assert_empty(result.err)
           assert_equal("The RBI file at `rbi/foo.rbi` is up to date", result.out.lines.last&.strip)

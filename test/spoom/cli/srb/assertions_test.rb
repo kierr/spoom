@@ -16,7 +16,7 @@ module Spoom
             x = T.let(nil, T.nilable(String))
           RB
 
-          result = @project.spoom("srb assertions translate --no-color")
+          result = @project.spoom("assertions translate --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Translating type assertions from `rbi` to `rbs` in `1` file...
@@ -43,7 +43,7 @@ module Spoom
           @project.write!("file.rb", contents)
 
           result = @project.spoom(<<~CMD)
-            srb assertions translate \
+            assertions translate \
               --no-color \
               --no-translate-t-let \
               --no-translate-t-cast \
@@ -56,7 +56,7 @@ module Spoom
           assert(result.status)
           assert_equal(contents, @project.read("file.rb"))
 
-          result = @project.spoom("srb assertions translate --no-color")
+          result = @project.spoom("assertions translate --no-color")
 
           assert_empty(result.err)
           assert(result.status)
@@ -71,7 +71,7 @@ module Spoom
         end
 
         def test_only_supports_translation_from_rbi
-          result = @project.spoom("srb assertions translate --from rbs")
+          result = @project.spoom("assertions translate --from rbs")
 
           assert_equal(<<~ERR, result.err)
             Expected '--from' to be one of rbi; got rbs
@@ -80,7 +80,7 @@ module Spoom
         end
 
         def test_only_supports_translation_to_rbs
-          result = @project.spoom("srb assertions translate --to rbi")
+          result = @project.spoom("assertions translate --to rbi")
 
           assert_equal(<<~ERR, result.err)
             Expected '--to' to be one of rbs; got rbi
@@ -103,7 +103,7 @@ module Spoom
             x = T.let(nil, T.nilable(String))
           RB
 
-          result = @project.spoom("srb assertions translate --no-color")
+          result = @project.spoom("assertions translate --no-color")
 
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)

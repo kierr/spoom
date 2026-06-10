@@ -49,7 +49,7 @@ module Spoom
         end
 
         def test_display_metrics
-          result = @project.spoom("srb coverage snapshot")
+          result = @project.spoom("coverage snapshot")
           out = censor_sorbet_version(result.out)
           assert_equal(<<~MSG, out)
             Sorbet static: X.X.XXXX
@@ -84,7 +84,7 @@ module Spoom
 
         def test_snapshot_outside_sorbet_dir
           @project.remove!("sorbet/config")
-          result = @project.spoom("srb coverage snapshot --no-color")
+          result = @project.spoom("coverage snapshot --no-color")
           assert_empty(result.out)
           assert_equal("Error: not in a Sorbet project (`sorbet/config` not found)", result.err&.lines&.first&.chomp)
           refute(result.status)
@@ -95,7 +95,7 @@ module Spoom
             # typed: true
             A3.error.error.error
           RB
-          result = @project.spoom("srb coverage snapshot")
+          result = @project.spoom("coverage snapshot")
           out = censor_sorbet_version(result.out)
           assert_equal(<<~MSG, out)
             Sorbet static: X.X.XXXX
@@ -129,7 +129,7 @@ module Spoom
         end
 
         def test_display_metrics_can_exclude_rbi_metrics
-          result = @project.spoom("srb coverage snapshot --no-rbi")
+          result = @project.spoom("coverage snapshot --no-rbi")
           out = censor_sorbet_version(result.out)
           assert_equal(<<~MSG, out)
             Sorbet static: X.X.XXXX
@@ -162,13 +162,13 @@ module Spoom
         end
 
         def test_save_snapshot
-          result = @project.spoom("srb coverage snapshot --save")
+          result = @project.spoom("coverage snapshot --save")
           assert(result.status)
           assert_equal(1, @project.glob("spoom_data/*.json").size)
         end
 
         def test_save_snapshot_with_custom_dir
-          result = @project.spoom("srb coverage snapshot --save data")
+          result = @project.spoom("coverage snapshot --save data")
           assert(result.status)
           assert_equal(1, @project.glob("data/*.json").size)
         end
@@ -176,7 +176,7 @@ module Spoom
         def test_display_metrics_with_path_option
           project = new_project("test_display_metrics_with_path_option_2")
           project.bundle_install!
-          result = project.spoom("srb coverage snapshot -p #{@project.absolute_path}")
+          result = project.spoom("coverage snapshot -p #{@project.absolute_path}")
           out = censor_sorbet_version(result.out)
           assert_equal(<<~MSG, out)
             Sorbet static: X.X.XXXX
@@ -212,7 +212,7 @@ module Spoom
 
         def test_timeline_outside_sorbet_dir
           @project.remove!("sorbet/config")
-          result = @project.spoom("srb coverage timeline --no-color")
+          result = @project.spoom("coverage timeline --no-color")
           assert_empty(result.out)
           assert_equal("Error: not in a Sorbet project (`sorbet/config` not found)", result.err&.lines&.first&.chomp)
           refute(result.status)
@@ -223,7 +223,7 @@ module Spoom
           @project.exec("git config user.name 'spoom-tests'")
           @project.exec("git config user.email 'spoom@shopify.com'")
           @project.git_commit!
-          result = @project.spoom("srb coverage timeline --no-color")
+          result = @project.spoom("coverage timeline --no-color")
           assert(result.status)
           out = censor_sorbet_version(result.out)
           out = out.gsub!(/commit `[a-f0-9]+` - \d{4}-\d{2}-\d{2}/, "COMMIT")
@@ -263,7 +263,7 @@ module Spoom
 
         def test_timeline_multiple_commits
           create_git_history!
-          result = @project.spoom("srb coverage timeline --no-color")
+          result = @project.spoom("coverage timeline --no-color")
           assert(result.status)
           out = censor_sorbet_version(result.out)
           out = out.gsub!(/commit `[a-f0-9]+` - \d{4}-\d{2}-\d{2}/, "COMMIT")
@@ -359,7 +359,7 @@ module Spoom
 
         def test_timeline_multiple_commits_between_dates
           create_git_history!
-          result = @project.spoom("srb coverage timeline --from 2010-01-02 --to 2010-02-02 --no-color")
+          result = @project.spoom("coverage timeline --from 2010-01-02 --to 2010-02-02 --no-color")
           assert(result.status)
           out = censor_sorbet_version(result.out)
           out = out.gsub!(/commit `[a-f0-9]+` - \d{4}-\d{2}-\d{2}/, "COMMIT")
@@ -427,7 +427,7 @@ module Spoom
         def test_timeline_multiple_commits_and_save_json
           create_git_history!
           assert_equal(0, @project.glob("spoom_data/*.json").size)
-          result = @project.spoom("srb coverage timeline --save data")
+          result = @project.spoom("coverage timeline --save data")
           assert(result.status)
           assert_equal("", result.err)
           assert_equal(3, @project.glob("data/*.json").size)
@@ -437,7 +437,7 @@ module Spoom
           create_git_history!
           project = new_project("test_timeline_with_path_option_2")
           project.bundle_install!
-          result = project.spoom("srb coverage timeline --save -p #{@project.absolute_path}")
+          result = project.spoom("coverage timeline --save -p #{@project.absolute_path}")
           assert(result.status)
           assert_equal("", result.err)
           assert_equal(3, project.glob("spoom_data/*.json").size)
@@ -446,7 +446,7 @@ module Spoom
 
         def test_report_outside_sorbet_dir
           @project.remove!("sorbet/config")
-          result = @project.spoom("srb coverage report --no-color")
+          result = @project.spoom("coverage report --no-color")
           assert_empty(result.out)
           assert_equal("Error: not in a Sorbet project (`sorbet/config` not found)", result.err&.lines&.first&.chomp)
           refute(result.status)
@@ -454,7 +454,7 @@ module Spoom
 
         def test_report_without_any_data
           create_git_history!
-          result = @project.spoom("srb coverage report --no-color")
+          result = @project.spoom("coverage report --no-color")
           refute(result.status)
           assert_equal(<<~ERR, result.err)
             Error: No snapshot files found in `spoom_data`
@@ -467,8 +467,8 @@ module Spoom
 
         def test_report_generate_html_file
           create_git_history!
-          @project.spoom("srb coverage timeline --save")
-          result = @project.spoom("srb coverage report --no-color")
+          @project.spoom("coverage timeline --save")
+          result = @project.spoom("coverage report --no-color")
           assert_equal(<<~OUT, result.out)
             Report generated under `spoom_report.html`
 
@@ -483,7 +483,7 @@ module Spoom
           assert_equal("main", @project.git_current_branch)
           @project.git_checkout_new_branch!("fake-branch")
           assert_equal("fake-branch", @project.git_current_branch)
-          @project.spoom("srb coverage timeline --save")
+          @project.spoom("coverage timeline --save")
           assert_equal("fake-branch", @project.git_current_branch)
         end
 
@@ -491,7 +491,7 @@ module Spoom
           # Add ignore path to config to test config options string
           @project.write!("sorbet/config", "\n--ignore=lib/a.rb\n--ignore=*.rb", append: true)
 
-          result = @project.spoom("srb coverage snapshot")
+          result = @project.spoom("coverage snapshot")
           out = censor_sorbet_version(result.out)
           assert_equal(<<~MSG, out)
             Sorbet static: X.X.XXXX
