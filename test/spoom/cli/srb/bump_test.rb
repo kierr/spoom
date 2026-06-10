@@ -13,14 +13,14 @@ module Spoom
 
         def test_bump_outside_sorbet_dir
           @project.remove!("sorbet/config")
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.out)
           assert_equal("Error: not in a Sorbet project (`sorbet/config` not found)", result.err&.lines&.first&.chomp)
           refute(result.status)
         end
 
         def test_bump_no_file
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -40,7 +40,7 @@ module Spoom
             T.reveal_type(1)
           RB
 
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -59,7 +59,7 @@ module Spoom
           @project.write!("lib/b/file.rb", "# typed: false")
           @project.write!("lib/c/file.rb", "# typed: true\n\nfoo.bar")
 
-          result = @project.spoom("srb bump --no-color lib/b")
+          result = @project.spoom("bump --no-color lib/b")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -86,7 +86,7 @@ module Spoom
             class B; end
           RB
 
-          result = @project.spoom("srb bump --no-color --from true --to strict")
+          result = @project.spoom("bump --no-color --from true --to strict")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -110,7 +110,7 @@ module Spoom
             T.reveal_type(1)
           RB
 
-          result = @project.spoom("srb bump --no-color --from ignore --to strong")
+          result = @project.spoom("bump --no-color --from ignore --to strong")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -134,7 +134,7 @@ module Spoom
             T.reveal_type(1)
           RB
 
-          result = @project.spoom("srb bump --no-color --force --from ignore --to strong")
+          result = @project.spoom("bump --no-color --force --from ignore --to strong")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -167,7 +167,7 @@ module Spoom
             end
           RB
 
-          result = @project.spoom("srb bump --no-color --from true --to strict")
+          result = @project.spoom("bump --no-color --from true --to strict")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -202,7 +202,7 @@ module Spoom
             end
           RB
 
-          result = @project.spoom("srb bump --no-color --from true --to strict")
+          result = @project.spoom("bump --no-color --from true --to strict")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -221,7 +221,7 @@ module Spoom
           RB
 
           @project.write!("file.rb", string.encode("ISO-8859-15"))
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -246,7 +246,7 @@ module Spoom
             T.reveal_type(1)
           RB
 
-          result = @project.spoom("srb bump --no-color --dry")
+          result = @project.spoom("bump --no-color --dry")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -254,7 +254,7 @@ module Spoom
             Can bump `1` file from `false` to `true`:
              + file1.rb
 
-            Run `spoom srb bump --from false --to true` locally then `commit the changes` and `push them`
+            Run `spoom bump --from false --to true` locally then `commit the changes` and `push them`
           OUT
           refute(result.status)
 
@@ -272,7 +272,7 @@ module Spoom
             T.reveal_type(1)
           RB
 
-          result = @project.spoom("srb bump --no-color --dry -f")
+          result = @project.spoom("bump --no-color --dry -f")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -281,7 +281,7 @@ module Spoom
              + file1.rb
              + file2.rb
 
-            Run `spoom srb bump --from false --to true` locally then `commit the changes` and `push them`
+            Run `spoom bump --from false --to true` locally then `commit the changes` and `push them`
           OUT
           refute(result.status)
 
@@ -295,7 +295,7 @@ module Spoom
             class A; end
           RB
 
-          result = @project.spoom("srb bump --no-color --dry -f --suggest-bump-command 'bump.sh'")
+          result = @project.spoom("bump --no-color --dry -f --suggest-bump-command 'bump.sh'")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -311,7 +311,7 @@ module Spoom
         end
 
         def test_bump_dry_does_nothing_with_no_file
-          result = @project.spoom("srb bump --no-color --dry")
+          result = @project.spoom("bump --no-color --dry")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -331,7 +331,7 @@ module Spoom
             T.reveal_type(1)
           RB
 
-          result = @project.spoom("srb bump --no-color --dry")
+          result = @project.spoom("bump --no-color --dry")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -359,7 +359,7 @@ module Spoom
             end
           RB
 
-          result = @project.spoom("srb bump --no-color --from false --to true --dry")
+          result = @project.spoom("bump --no-color --from false --to true --dry")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -367,7 +367,7 @@ module Spoom
             Can bump `1` file from `false` to `true`:
              + file1.rb
 
-            Run `spoom srb bump --from false --to true` locally then `commit the changes` and `push them`
+            Run `spoom bump --from false --to true` locally then `commit the changes` and `push them`
           OUT
           refute(result.status)
 
@@ -387,7 +387,7 @@ module Spoom
             file5.rb
           FILES
 
-          result = @project.spoom("srb bump --no-color -o files.lst")
+          result = @project.spoom("bump --no-color -o files.lst")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -414,7 +414,7 @@ module Spoom
             class A; end
           RB
 
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -447,7 +447,7 @@ module Spoom
             class C; end
           RB
 
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -472,7 +472,7 @@ module Spoom
             Foo.new.foos
           RB
 
-          result = @project.spoom("srb bump --no-color --count-errors")
+          result = @project.spoom("bump --no-color --count-errors")
           assert_empty(result.out)
           assert_equal(<<~OUT, result.err)
             Error: `--count-errors` can only be used with `--dry`
@@ -491,7 +491,7 @@ module Spoom
             Foo.new.foos
           RB
 
-          result = @project.spoom("srb bump --no-color --count-errors --dry")
+          result = @project.spoom("bump --no-color --count-errors --dry")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -518,7 +518,7 @@ module Spoom
             foo
           RB
 
-          result = @project.spoom("srb bump --no-color --sorbet #{@project.absolute_path}/mock_sorbet")
+          result = @project.spoom("bump --no-color --sorbet #{@project.absolute_path}/mock_sorbet")
           assert_equal(<<~OUT, result.err)
             !!! Sorbet exited with code 139 - SEGFAULT !!!
 
@@ -546,7 +546,7 @@ module Spoom
             foo
           RB
 
-          result = @project.spoom("srb bump --no-color --sorbet #{@project.absolute_path}/mock_sorbet")
+          result = @project.spoom("bump --no-color --sorbet #{@project.absolute_path}/mock_sorbet")
           assert_equal(<<~OUT, result.err)
             !!! Sorbet exited with code 137 - KILLED !!!
 
@@ -562,7 +562,7 @@ module Spoom
           @project.write!("file.rb", <<~RB)
             # typed: false
           RB
-          result = @project.spoom("srb bump --no-color --sorbet-options=\"--not-found\"")
+          result = @project.spoom("bump --no-color --sorbet-options=\"--not-found\"")
           assert_equal(<<~MSG, result.err)
             Option ‘not-found’ does not exist. To see all available options pass `--help`.
           MSG
@@ -576,7 +576,7 @@ module Spoom
             class A; end
           RB
 
-          result = @project.spoom("srb bump --no-color")
+          result = @project.spoom("bump --no-color")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -605,7 +605,7 @@ module Spoom
             class Foo; end
           CONTENTS
 
-          result = @project.spoom("srb bump --no-color --from ignore --to false")
+          result = @project.spoom("bump --no-color --from ignore --to false")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -622,7 +622,7 @@ module Spoom
             FailsTypeChecking.this_method_fails
           CONTENTS
 
-          result = @project.spoom("srb bump --no-color --from false --to true")
+          result = @project.spoom("bump --no-color --from false --to true")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -639,7 +639,7 @@ module Spoom
             PassesTypeChecking
           CONTENTS
 
-          result = @project.spoom("srb bump --no-color --from false --to true")
+          result = @project.spoom("bump --no-color --from false --to true")
           assert_empty(result.err)
           assert_equal(<<~OUT, result.out)
             Checking files...
@@ -657,9 +657,9 @@ module Spoom
         end
 
         def test_deprecated_bump_command
-          result = @project.spoom("bump --no-color")
+          result = @project.spoom("srb bump --no-color")
           assert_equal(<<~ERR, result.err)
-            Warning: This command is deprecated. Please use `spoom srb bump` instead.
+            Warning: The `spoom srb` namespace is deprecated. Use `spoom <command>` directly (e.g. `spoom bump`).
           ERR
           assert_equal(<<~OUT, result.out)
             Checking files...

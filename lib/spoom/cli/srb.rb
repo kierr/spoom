@@ -13,6 +13,7 @@ module Spoom
   module Cli
     module Srb
       class Main < Thor
+        include Helper
         desc "assertions", "Translate type assertions from/to RBI and RBS"
         subcommand "assertions", Spoom::Cli::Srb::Assertions
 

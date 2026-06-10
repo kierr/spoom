@@ -15,7 +15,7 @@ module Spoom
 
         def test_cant_open_without_config
           @project.remove!("sorbet/config")
-          result = @project.spoom("srb lsp --no-color find Foo")
+          result = @project.spoom("lsp --no-color find Foo")
           assert_empty(result.out)
           assert_equal("Error: not in a Sorbet project (`sorbet/config` not found)", result.err&.lines&.first&.chomp)
           refute(result.status)
@@ -34,7 +34,7 @@ module Spoom
             Foo.new.foo
             Bar.new.bar
           RB
-          result = @project.spoom("srb lsp --no-color find Foo")
+          result = @project.spoom("lsp --no-color find Foo")
           assert_equal(<<~MSG, result.err)
             Error: Sorbet returned typechecking errors for `/errors.rb`
               8:11-8:11: Not enough arguments provided for method `Foo#foo`. Expected: `1`, got: `0` (7004)
@@ -55,7 +55,7 @@ module Spoom
             adef = ARGV.first
             puts adef
           RB
-          result = @project.spoom("srb lsp --no-color defs lib/defs.rb 3 6")
+          result = @project.spoom("lsp --no-color defs lib/defs.rb 3 6")
           assert_equal(<<~MSG, result.out)
             Definitions for `lib/defs.rb:3:6`:
               * /lib/defs.rb:3:7-3:17
@@ -66,7 +66,7 @@ module Spoom
 
         def test_list_hover_empty
           @project.write!("lib/hover.rb")
-          result = @project.spoom("srb lsp --no-color hover lib/hover.rb 0 0")
+          result = @project.spoom("lsp --no-color hover lib/hover.rb 0 0")
           assert_equal(<<~MSG, result.out)
             Hovering `lib/hover.rb:0:0`:
             This file is `# typed: false`.
@@ -80,7 +80,7 @@ module Spoom
 
             class HoverTest; end
           RB
-          result = @project.spoom("srb lsp --no-color hover lib/hover.rb 2 12")
+          result = @project.spoom("lsp --no-color hover lib/hover.rb 2 12")
           assert_equal(<<~MSG, result.out)
             Hovering `lib/hover.rb:2:12`:
             T.class_of(HoverTest)
@@ -100,7 +100,7 @@ module Spoom
               end
             end
           RB
-          result = @project.spoom("srb lsp --no-color hover lib/hover.rb 6 8")
+          result = @project.spoom("lsp --no-color hover lib/hover.rb 6 8")
           assert_equal(<<~MSG, result.out)
             Hovering `lib/hover.rb:6:8`:
             sig { params(a: Integer).returns(String) }
@@ -121,7 +121,7 @@ module Spoom
               end
             end
           RB
-          result = @project.spoom("srb lsp --no-color hover lib/hover.rb 6 11")
+          result = @project.spoom("lsp --no-color hover lib/hover.rb 6 11")
           assert_equal(<<~MSG, result.out)
             Hovering `lib/hover.rb:6:11`:
             Integer
@@ -144,7 +144,7 @@ module Spoom
             ht = HoverTest.new
             ht.foo(42)
           RB
-          result = @project.spoom("srb lsp --no-color hover lib/hover.rb 12 4")
+          result = @project.spoom("lsp --no-color hover lib/hover.rb 12 4")
           assert_equal(<<~MSG, result.out)
             Hovering `lib/hover.rb:12:4`:
             # HoverTest#foo:
@@ -164,7 +164,7 @@ module Spoom
 
             class Test; end
           RB
-          result = @project.spoom("srb lsp --no-color find Test")
+          result = @project.spoom("lsp --no-color find Test")
           assert_equal(<<~MSG, result.out)
             Symbols matching `Test`:
               class Test (/lib/find.rb:2:0-2:10)
@@ -182,7 +182,7 @@ module Spoom
             ref.sub!("name", "Alex")
             puts ref
           RB
-          result = @project.spoom("srb lsp --no-color refs lib/refs.rb 2 1")
+          result = @project.spoom("lsp --no-color refs lib/refs.rb 2 1")
           assert_equal(<<~MSG, result.out)
             References to `lib/refs.rb:2:1`:
               * /lib/refs.rb:2:0-2:3
@@ -211,7 +211,7 @@ module Spoom
             y = SigsTest.new
             y.bar(42)
           RB
-          result = @project.spoom("srb lsp --no-color sigs lib/sigs.rb 12 4")
+          result = @project.spoom("lsp --no-color sigs lib/sigs.rb 12 4")
           assert_equal(<<~MSG, result.out)
             Signature for `lib/sigs.rb:12:4`:
               * SigsTest#bar(a: Integer, <blk>: T.noreturn)
@@ -244,7 +244,7 @@ module Spoom
             module OtherModule; end
             class OtherClass; end
           RB
-          result = @project.spoom("srb lsp --no-color symbols lib/symbols.rb")
+          result = @project.spoom("lsp --no-color symbols lib/symbols.rb")
           assert_equal(<<~MSG, result.out)
             Symbols from `lib/symbols.rb`:
               module Symbols (2:0-17:3)
@@ -273,7 +273,7 @@ module Spoom
             a = SomeType.new
             puts a
           RB
-          result = @project.spoom("srb lsp --no-color types lib/types.rb 5 5")
+          result = @project.spoom("lsp --no-color types lib/types.rb 5 5")
           assert_equal(<<~MSG, result.out)
             Type for `lib/types.rb:5:5`:
               * /lib/types.rb:2:0-2:14
@@ -290,7 +290,7 @@ module Spoom
           RB
           project = new_project("test_lsp_with_path_option_2")
           project.bundle_install!
-          result = project.spoom("srb lsp -p #{@project.absolute_path} --no-color find Test")
+          result = project.spoom("lsp -p #{@project.absolute_path} --no-color find Test")
           assert_equal(<<~MSG, result.out)
             Symbols matching `Test`:
               class Test (/lib/find.rb:2:0-2:10)

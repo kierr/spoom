@@ -11,6 +11,20 @@ module Spoom
     module Helper
       include Colorize
 
+      # Hide Thor's built-in `tree` command from help output on every class that includes Helper.
+      # Thor 1.3.1+ adds `tree` to all subclasses; it was never an intentional spoom command.
+      def self.included(base)
+        super
+        if base < Thor
+          base.class_eval do
+            desc "tree", "Print a tree of all available commands", hide: true
+            def tree
+              super
+            end
+          end
+        end
+      end
+
       # Print `message` on `$stdout`
       # Accepts Thor's standard `say(color, force_new_line)` args so built-in
       # Thor commands (e.g. `tree`) don't break on arity mismatch.
